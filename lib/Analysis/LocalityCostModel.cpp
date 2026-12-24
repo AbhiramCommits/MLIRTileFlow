@@ -7,18 +7,18 @@
 #include "llvm/Support/raw_ostream.h"
 #include <algorithm>
 #include <cmath>
-#include <limits>
+#include <numeric>
 
 using namespace mlir;
 using namespace mlir::tileflow;
 
 MachineDescription MachineDescription::getDefault() {
   MachineDescription machine;
-  machine.name = "Apple M3 (MacBook Air, arm64)";
+  machine.name = "Apple M3 performance core";
   machine.levels = {
-      {"L1D", 65536, 128},
-      {"L2", 4194304, 128},
-      {"DRAM", 17179869184LL, 128},
+      {"L1D", 131072, 128, 8},
+      {"L2", 16777216, 128, 16},
+      {"DRAM", 17179869184LL, 128, 1},
   };
   machine.scratchpadBytes = 65536;
   machine.vectorWidthBytes = 16;
@@ -60,6 +60,8 @@ FailureOr<MachineDescription> MachineDescription::loadFromFile(StringRef path) {
       parsedLevel.capacityBytes = *capacity;
     if (auto line = level->getInteger("line_bytes"))
       parsedLevel.lineBytes = *line;
+    if (auto ways = level->getInteger("ways"))
+      parsedLevel.ways = *ways;
     machine.levels.push_back(parsedLevel);
   }
   if (machine.levels.size() < 2)
@@ -154,7 +156,6 @@ LocalityCostResult LocalityCostModel::evaluate(const LocalityCostInput &input,
     int64_t distinctTiles = 0;
   };
   SmallVector<OperandStats> stats;
-  int64_t blockWorkingSet = 0;
   for (const OperandAccess &operand : input.operands) {
     OperandStats stat;
     stat.operand = &operand;
@@ -168,7 +169,6 @@ LocalityCostResult LocalityCostModel::evaluate(const LocalityCostInput &input,
     }
     stat.tileBytes = bytes;
     stat.distinctTiles = distinct;
-    blockWorkingSet += bytes;
     stats.push_back(stat);
   }
 
@@ -204,43 +204,70 @@ LocalityCostResult LocalityCostModel::evaluate(const LocalityCostInput &input,
   }
   result.reuseHistogram = std::move(merged);
 
-  int64_t totalElements = 1;
-  for (int64_t extent : input.extents)
-    totalElements *= extent;
+  // The loop nest that runs: tile loops in schedule order, then the loops over
+  // the elements of one tile.
+  struct Loop {
+    int64_t dim;
+    int64_t trips;
+  };
+  SmallVector<Loop> nest;
+  for (int64_t dim : schedule.order)
+    nest.push_back({dim, trips[dim]});
+  for (int64_t dim = 0; dim < rank; ++dim)
+    nest.push_back({dim, tiles[dim]});
 
-  // Working-set-vs-capacity reasoning for each cache level. When the whole
-  // innermost block fits, reuse loops multiply by their tile trip counts (the
-  // block is revisited once per tile). When it does not fit, the same data is
-  // re-streamed for every element of the reuse loop.
+  // Bytes moved into each cache. Going from the innermost loop outwards, an
+  // iteration finds what the previous one left behind only if everything that one
+  // iteration touches fits. If it does not, every iteration loads its data again.
   unsigned numCaches = machine.getNumCaches();
   result.bytesPerLevel.assign(machine.levels.size(), 0);
   SmallVector<int64_t> cacheTraffic(numCaches, 0);
   for (unsigned cacheLevel = 0; cacheLevel < numCaches; ++cacheLevel) {
-    int64_t capacity = machine.levels[cacheLevel].capacityBytes;
-    bool blockFits = blockWorkingSet <= capacity;
-    int64_t traffic = 0;
-    for (const OperandStats &stat : stats) {
-      int64_t loadFactor = 1;
-      for (int64_t loop = 0; loop < rank; ++loop) {
-        if (stat.operand->dependsOnLoop[loop])
-          continue;
-        loadFactor *= blockFits ? trips[loop] : input.extents[loop];
+    const MachineLevel &cache = machine.levels[cacheLevel];
+    const int64_t sets = std::max<int64_t>(1, cache.capacityBytes / (cache.lineBytes * cache.ways));
+    SmallVector<int64_t> range(rank, 1); // elements per dimension covered so far
+    SmallVector<double> loaded(input.operands.size(), 1.0);
+
+    auto rowsOf = [&](const OperandAccess &operand) {
+      int64_t rows = 1;
+      for (int64_t dim = 0; dim < rank; ++dim)
+        if (operand.dependsOnLoop[dim] && dim != operand.contiguousLoop)
+          rows *= range[dim];
+      return rows;
+    };
+    auto linesOf = [&](const OperandAccess &operand) {
+      return rowsOf(operand) *
+             ceilDiv(range[operand.contiguousLoop] * operand.elementBytes, cache.lineBytes);
+    };
+    auto fits = [&]() {
+      int64_t bytes = 0;
+      for (const OperandAccess &operand : input.operands) {
+        bytes += linesOf(operand) * cache.lineBytes;
+        // Rows a power of two apart compete for the same few sets.
+        int64_t rowLines =
+            input.extents[operand.contiguousLoop] * operand.elementBytes / cache.lineBytes;
+        if (rowLines > 0 && rowsOf(operand) > cache.ways * (sets / std::gcd(rowLines, sets)))
+          return false;
       }
-      int64_t bytes = stat.distinctTiles * stat.tileBytes * loadFactor;
-      int64_t upperBound = totalElements * stat.operand->elementBytes * 4; // QK+PV headroom
-      bytes = std::min(bytes, upperBound);
-      traffic += bytes;
+      return bytes <= cache.capacityBytes;
+    };
+
+    for (const Loop &loop : llvm::reverse(nest)) {
+      const bool kept = fits();
+      SmallVector<int64_t> linesBefore;
+      for (const OperandAccess &operand : input.operands)
+        linesBefore.push_back(linesOf(operand));
+      range[loop.dim] = std::min(range[loop.dim] * loop.trips, input.extents[loop.dim]);
+      for (auto [index, operand] : llvm::enumerate(input.operands))
+        loaded[index] *= kept ? double(linesOf(operand)) / linesBefore[index] : double(loop.trips);
     }
-    cacheTraffic[cacheLevel] = traffic;
-    result.bytesPerLevel[cacheLevel] = traffic;
+    for (double lines : loaded)
+      cacheTraffic[cacheLevel] += static_cast<int64_t>(lines * cache.lineBytes);
+    result.bytesPerLevel[cacheLevel] = cacheTraffic[cacheLevel];
   }
   result.dramBytes = numCaches ? cacheTraffic[numCaches - 1] : 0;
   if (result.bytesPerLevel.size() > numCaches)
     result.bytesPerLevel.back() = result.dramBytes;
-
-  result.arithmeticIntensity =
-      result.dramBytes ? static_cast<double>(input.flops) / static_cast<double>(result.dramBytes)
-                       : 0.0;
 
   // Scratchpad footprint of the promoted operands.
   int64_t scratchpad = 0;
@@ -275,9 +302,9 @@ FailureOr<LocalityCostInput> tileflow::buildCostInput(Operation *op) {
     input.extents = matmul.getIterationSpaceExtents();
     auto ty = cast<RankedTensorType>(matmul.getA().getType());
     int64_t bytes = elementBytes(ty.getElementType());
-    input.operands.push_back({"A", {true, false, true}, bytes});
-    input.operands.push_back({"B", {false, true, true}, bytes});
-    input.operands.push_back({"C", {true, true, false}, bytes});
+    input.operands.push_back({"A", {true, false, true}, bytes, 2});
+    input.operands.push_back({"B", {false, true, true}, bytes, 1});
+    input.operands.push_back({"C", {true, true, false}, bytes, 1});
     input.flops = 2 * input.extents[0] * input.extents[1] * input.extents[2];
     return input;
   }
@@ -286,8 +313,8 @@ FailureOr<LocalityCostInput> tileflow::buildCostInput(Operation *op) {
     input.extents = softmax.getIterationSpaceExtents();
     auto ty = cast<RankedTensorType>(softmax.getInput().getType());
     int64_t bytes = elementBytes(ty.getElementType());
-    input.operands.push_back({"X", {true, true}, bytes});
-    input.operands.push_back({"Y", {true, true}, bytes});
+    input.operands.push_back({"X", {true, true}, bytes, 1});
+    input.operands.push_back({"Y", {true, true}, bytes, 1});
     input.flops = 5 * input.extents[0] * input.extents[1];
     return input;
   }
@@ -296,11 +323,11 @@ FailureOr<LocalityCostInput> tileflow::buildCostInput(Operation *op) {
     input.extents = attention.getIterationSpaceExtents();
     auto ty = cast<RankedTensorType>(attention.getQ().getType());
     int64_t bytes = elementBytes(ty.getElementType());
-    input.operands.push_back({"Q", {true, true, false, true}, bytes});
-    input.operands.push_back({"K", {true, false, true, true}, bytes});
-    input.operands.push_back({"V", {true, false, true, true}, bytes});
-    input.operands.push_back({"S", {true, true, true, false}, bytes});
-    input.operands.push_back({"O", {true, true, false, true}, bytes});
+    input.operands.push_back({"Q", {true, true, false, true}, bytes, 3});
+    input.operands.push_back({"K", {true, false, true, true}, bytes, 3});
+    input.operands.push_back({"V", {true, false, true, true}, bytes, 3});
+    input.operands.push_back({"S", {true, true, true, false}, bytes, 2});
+    input.operands.push_back({"O", {true, true, false, true}, bytes, 3});
     int64_t heads = input.extents[0], seqQ = input.extents[1];
     int64_t seqK = input.extents[2], headDim = input.extents[3];
     input.flops = 4 * heads * seqQ * seqK * headDim + 5 * heads * seqQ * seqK;

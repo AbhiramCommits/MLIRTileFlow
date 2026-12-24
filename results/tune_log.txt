@@ -1,13 +1,13 @@
 tileflow-tune log
-machine: Apple M3 (MacBook Air, arm64)
+machine: Apple M3 performance core
 op: tileflow.matmul
 candidates enumerated: 2592
 candidates ranked by cost model: 2592
 candidates feasible after scratchpad check: 2064
 candidates needing compilation under brute force: 2592
-winner tiles: [64, 64, 64]
-winner order: [0, 1, 2]
+winner tiles: [8, 128, 32]
+winner order: [1, 2, 0]
 winner promote: []
-winner estimated DRAM bytes: 201326592
-winner arithmetic intensity: 1.066667e+01
-winner average reuse distance bytes: 4.472832e+06
+winner estimated DRAM bytes: 12582912
+winner arithmetic intensity: 1.706667e+02
+winner average reuse distance bytes: 3.028480e+07

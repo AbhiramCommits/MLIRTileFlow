@@ -7,7 +7,6 @@ import csv
 import json
 import math
 import platform
-import shutil
 import statistics
 import subprocess
 import sys
@@ -21,6 +20,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "python"))
 
 from build_kernel import REPO_ROOT, TILEFLOW_OPT, build_kernel
 from tileflow_ir import (
+    MACHINE,
     attention_flops,
     attention_source,
     baseline_schedule,
@@ -58,19 +58,23 @@ def tuned(kind: str, shape: tuple, promote: bool):
     return tune_schedule(source, kind, promote)
 
 
-def predicted_dram(source: str) -> int | None:
+def predicted_bytes(source: str, machine: Path = MACHINE) -> list[int]:
+    """The model's traffic into each cache level; the last entry is from DRAM."""
     completed = subprocess.run(
-        [TILEFLOW_OPT, "-tileflow-locality-report", "-o", "/dev/null"],
+        [TILEFLOW_OPT, f"-tileflow-locality-report=machine={machine}", "-o", "/dev/null"],
         input=source,
         text=True,
         capture_output=True,
         check=True,
     )
-    line = completed.stdout.splitlines()[0]
-    report = json.loads(line)
-    if not report["ops"]:
-        return None
-    return int(report["ops"][0]["dram_bytes"])
+    report = json.loads(completed.stdout.splitlines()[0])
+    op = report["ops"][0]
+    caches = len(report["levels"]) - 1
+    return [int(value) for value in op["bytes_per_level"][:caches]]
+
+
+def predicted_dram(source: str, machine: Path = MACHINE) -> int:
+    return predicted_bytes(source, machine)[-1]
 
 
 def benchmark(kernel, inputs, reps: int = REPS) -> tuple[float, float, float]:
@@ -183,104 +187,74 @@ def spearman(xs, ys) -> float:
     return numerator / denominator if denominator else 0.0
 
 
-def model_vs_measured() -> dict:
-    kind = "matmul"
-    shape = (512, 512, 512)
-    m, n, k = shape
-    source = matmul_source(m, n, k)
-    tune_dir = RESULTS / "raw" / "tune"
-    tune_dir.mkdir(parents=True, exist_ok=True)
-    tune_source = tune_dir / "bench_candidates.mlir"
-    tune_source.write_text(source)
-    json_path = tune_dir / "bench_candidates.json"
-    log_path = tune_dir / "bench_candidates.log"
-    subprocess.run(
-        [
-            str(REPO_ROOT / "build" / "bin" / "tileflow-tune"),
-            str(tune_source),
-            "--machine",
-            str(REPO_ROOT / "bench" / "machine.json"),
-            "--json",
-            str(json_path),
-            "--log",
-            str(log_path),
-            "--top",
-            "200",
-        ],
-        check=True,
-        capture_output=True,
-        text=True,
-    )
-    ranking = json.loads(json_path.read_text())
+# Tilings of an n x n x n matmul that the model is compared on.
+CANDIDATES = {
+    512: [(512,) * 3, (256,) * 3, (128,) * 3, (64,) * 3, (32,) * 3,
+          (64, 64, 256), (64, 256, 64), (256, 64, 64)],
+    1024: [(1024,) * 3, (512,) * 3, (256,) * 3, (128,) * 3, (64,) * 3, (32,) * 3,
+           (64, 64, 256), (64, 256, 64), (256, 64, 64)],
+}
 
-    # A curated candidate set spanning no tiling through small tiles, so the
-    # comparison covers a real traffic range instead of permutations that all
-    # predict the same number.
-    curated = [
-        [512, 512, 512],
-        [256, 256, 256],
-        [128, 128, 128],
-        [64, 64, 64],
-        [32, 32, 32],
-        [64, 64, 256],
-        [64, 256, 64],
-        [256, 64, 64],
-    ]
-    candidates = [
-        {"tiles": tiles, "order": [0, 1, 2], "rank": index + 1}
-        for index, tiles in enumerate(curated)
-    ]
 
-    a = np.random.default_rng(10).standard_normal((m, k), dtype=np.float32) * 0.25
-    b = np.random.default_rng(11).standard_normal((k, n), dtype=np.float32) * 0.25
-    records = []
-    for index, entry in enumerate(candidates):
-        candidate_source = matmul_source(
-            m, n, k, schedule_attr(entry["tiles"], entry["order"], []),
-            function=f"cand_{index}",
-        )
-        kernel = build_kernel(
-            candidate_source, TILED_PIPELINE, f"cand_{index}", tag=f"cand_{index}"
-        )
-        median, _, _ = benchmark(kernel, (a, b), reps=7)
-        records.append(
-            {
-                "tiles": entry["tiles"],
-                "order": entry["order"],
-                "predicted_dram_bytes": predicted_dram(candidate_source),
-                "median_ms": median,
-            }
-        )
-
-    predicted = [record["predicted_dram_bytes"] for record in records]
-    measured = [record["median_ms"] for record in records]
-    rho = spearman(predicted, measured)
-    model_top = min(records, key=lambda record: record["predicted_dram_bytes"])
-    best_measured = min(records, key=lambda record: record["median_ms"])
-    regret = model_top["median_ms"] / best_measured["median_ms"] - 1.0
-
-    perf_available = shutil.which("perf") is not None
-    output = {
-        "shape": list(shape),
-        "candidate_count": len(records),
-        "spearman_predicted_traffic_vs_runtime": rho,
-        "model_top1": model_top,
-        "best_measured": best_measured,
-        "top1_regret": regret,
-        "traffic_source": "model-estimated",
-        "runtime_source": "measured (perf_counter, median of 7)",
-        "perf_stat_available": perf_available,
-        "llc_misses_measured": False,
-        "note": (
-            "perf stat with cache/DRAM counters is not available on this machine; "
-            "traffic figures are model estimates and only runtime is measured."
-            if not perf_available
-            else "perf available; cache counter collection was not required for this run."
-        ),
-        "candidates": records,
-    }
+def model_vs_measured(sizes) -> dict:
+    """Does the tuner's criterion, bytes moved over all levels, predict runtime?"""
+    output = {"reps": 7, "sizes": {}}
+    for n in sizes:
+        rng = np.random.default_rng(10)
+        a, b = (rng.standard_normal((n, n), dtype=np.float32) * 0.25 for _ in range(2))
+        records = []
+        for index, tiles in enumerate(CANDIDATES[n]):
+            name = f"cand_{n}_{index}"
+            source = matmul_source(n, n, n, schedule_attr(tiles, [0, 1, 2], []), function=name)
+            kernel = build_kernel(source, TILED_PIPELINE, name, tag=name)
+            levels = predicted_bytes(source)
+            records.append(
+                {
+                    "tiles": list(tiles),
+                    "predicted_bytes_per_level": levels,
+                    "median_ms": benchmark(kernel, (a, b), reps=output["reps"])[0],
+                }
+            )
+        pick = min(records, key=lambda r: sum(r["predicted_bytes_per_level"]))
+        best = min(records, key=lambda r: r["median_ms"])
+        output["sizes"][str(n)] = {
+            "spearman_total_bytes_vs_runtime": round(
+                spearman(
+                    [sum(r["predicted_bytes_per_level"]) for r in records],
+                    [r["median_ms"] for r in records],
+                ),
+                3,
+            ),
+            "model_pick": pick["tiles"],
+            "fastest": best["tiles"],
+            "model_pick_slowdown": round(pick["median_ms"] / best["median_ms"], 2),
+            "candidates": records,
+        }
     (RESULTS / "model_vs_measured.json").write_text(json.dumps(output, indent=2) + "\n")
     return output
+
+
+def cache_or_codegen(n: int = 1024) -> list[dict]:
+    """Separate the two effects of tiling a matmul.
+
+    LLVM unrolls and vectorizes the innermost loop only when the K tile is at most
+    32, so tiling K changes the generated code as well as the cache behaviour.
+    """
+    rng = np.random.default_rng(10)
+    a, b = (rng.standard_normal((n, n), dtype=np.float32) * 0.25 for _ in range(2))
+    records = []
+    for outer in (n, 32):
+        for k in (n, 64, 32):
+            name = f"split_{outer}_{k}"
+            source = matmul_source(
+                n, n, n, schedule_attr([outer, outer, k], [0, 1, 2], []), function=name
+            )
+            kernel = build_kernel(source, TILED_PIPELINE, name, tag=name)
+            median = benchmark(kernel, (a, b), reps=5)[0]
+            records.append({"tiles": [outer, outer, k], "median_ms": median})
+            print(f"tiles {[outer, outer, k]}: {median:.1f} ms")
+    (RESULTS / "cache_or_codegen.json").write_text(json.dumps(records, indent=2) + "\n")
+    return records
 
 
 def main() -> int:
@@ -362,12 +336,15 @@ def main() -> int:
     )
     (RESULTS / "bench_cpu.md").write_text("\n".join(lines))
 
-    model = model_vs_measured()
-    print(
-        "model vs measured: spearman={:.3f} regret={:.3f}".format(
-            model["spearman_predicted_traffic_vs_runtime"], model["top1_regret"]
+    model = model_vs_measured([512] if quick else CANDIDATES)
+    for n, size in model["sizes"].items():
+        print(
+            f"model vs runtime at {n}: spearman={size['spearman_total_bytes_vs_runtime']} "
+            f"pick={size['model_pick']} fastest={size['fastest']} "
+            f"slowdown={size['model_pick_slowdown']}"
         )
-    )
+    if not quick:
+        cache_or_codegen()
     return 0
 
 

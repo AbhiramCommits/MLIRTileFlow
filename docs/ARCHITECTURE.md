@@ -213,17 +213,22 @@ the build machine, so this path is compile/FileCheck tested only.
 
 - input: extents, per-operand loop dependencies and element size, FLOP count,
   schedule, machine description;
-- block working set: sum of operand tile bytes at the innermost level;
-- per cache level, a reuse loop's multiplier is its tile trip count when the
-  block fits the cache, otherwise the loop's full extent (data is re-streamed);
-- traffic per level is `distinctTiles * tileBytes * product(load factors)`,
-  clipped to the total element references;
-- DRAM traffic is the traffic that misses the last cache;
+- the loops that run are the tile loops in schedule order, then the loops over
+  one tile. The model walks them from the innermost outwards. While everything
+  one iteration touches fits a cache level, the next iteration only loads the
+  lines it does not share; once it no longer fits, every iteration loads its data
+  again;
+- "fits" means enough capacity and enough sets: rows a power of two apart map to
+  the same few sets, so many of them conflict before the cache is full;
+- DRAM traffic is the traffic into the last cache;
 - reuse distance for each `(operand, loop it does not index)` is the bytes
   touched by the loops inside that loop; distances are averaged and bucketed by
   power of two;
 - promoted scratchpad footprint is checked against `scratchpad_bytes`;
   over-capacity schedules are infeasible.
+
+`bench/cache_sim.py` compares the result with a cache simulation of the compiled
+kernels.
 
 `-tileflow-locality-report` serializes all of this as JSON; `tileflow-tune`
 ranks candidates with it and annotates the winner back into the IR.

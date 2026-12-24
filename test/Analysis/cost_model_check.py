@@ -1,49 +1,39 @@
 #!/usr/bin/env python3
-"""Check the analytical locality cost model against sanity properties.
-
-Compares the DRAM estimate of an untiled matmul with a tiled one and verifies
-that an over-capacity promoted schedule is rejected.
-"""
+"""Check the locality cost model's report for the schedules in cost-model.mlir."""
 
 import json
 import subprocess
 import sys
 
+MIB = 1 << 20
+
 
 def main() -> int:
-    tool = sys.argv[1]
-    source = sys.argv[2]
-
+    tool, machine, source = sys.argv[1:4]
     output = subprocess.check_output(
-        [tool, "-tileflow-locality-report", source], text=True
+        [tool, f"-tileflow-locality-report=machine={machine}", source], text=True
     )
     report = json.loads(output.splitlines()[0])
-    ops = report["ops"]
-    assert ops, "no scheduled ops in report"
+    ops = {tuple(op["tiles"]): op for op in report["ops"]}
 
-    by_tiles = {tuple(op["tiles"]): op for op in ops}
-    untiled = by_tiles[(1024, 1024, 1024)]
-    tiled = by_tiles[(32, 32, 32)]
-    over = by_tiles[(512, 512, 512)]
+    # 512 x 512 x 512 touches 3 MiB, which fits the 4 MiB cache: whatever the
+    # tiles, every byte is fetched once.
+    for tiles in ((512, 512, 512), (32, 32, 32)):
+        assert ops[tiles]["dram_bytes"] == 3 * MIB, ops[tiles]
+    # In the first cache, 64 rows of 2 KiB compete for the room of 32.
+    assert ops[(32, 32, 32)]["bytes_per_level"][0] < ops[(512, 512, 512)]["bytes_per_level"][0] / 10
 
-    assert untiled["dram_bytes"] > tiled["dram_bytes"], (
-        f"untiled DRAM {untiled['dram_bytes']} is not greater than tiled "
-        f"DRAM {tiled['dram_bytes']}"
-    )
-    assert tiled["arithmetic_intensity"] > untiled["arithmetic_intensity"], (
-        "tiled schedule must have higher arithmetic intensity"
-    )
-    assert tiled["bytes_per_level"], "missing per-level traffic"
+    # 1024 x 1024 x 1024 does not fit: untiled, B is read again for every row of A.
+    untiled, tiled = ops[(1024, 1024, 1024)], ops[(64, 64, 64)]
+    assert untiled["dram_bytes"] >= 1024 * 4 * MIB, untiled
+    assert tiled["dram_bytes"] < untiled["dram_bytes"] / 10, tiled
+    assert tiled["arithmetic_intensity"] > untiled["arithmetic_intensity"]
     assert len(tiled["bytes_per_level"]) == len(report["levels"])
     assert tiled["reuse_distance_histogram"], "missing reuse histogram"
 
+    over = ops[(256, 256, 256)]
     assert not over["feasible"], "over-capacity schedule must be rejected"
     assert "scratchpad" in over.get("reason", ""), over
-
-    print(
-        "cost-model ok: untiled=%d tiled=%d over_capacity_feasible=%s"
-        % (untiled["dram_bytes"], tiled["dram_bytes"], over["feasible"])
-    )
     return 0
 
 

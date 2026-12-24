@@ -18,6 +18,7 @@ struct MachineLevel {
   std::string name;
   int64_t capacityBytes = 0;
   int64_t lineBytes = 64;
+  int64_t ways = 8;
 };
 
 struct MachineDescription {
@@ -44,6 +45,8 @@ struct OperandAccess {
   /// One entry per iteration-space loop: true when the operand depends on it.
   llvm::SmallVector<bool> dependsOnLoop;
   int64_t elementBytes = 4;
+  /// The loop over the operand's last dimension: its elements share cache lines.
+  int64_t contiguousLoop = 0;
 };
 
 /// Everything the model needs about a compute operation.
