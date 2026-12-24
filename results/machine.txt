@@ -1,19 +1,13 @@
 ProductName:		macOS
 ProductVersion:		27.2.1
 BuildVersion:		26B131
-
-Apple M3
-8
-17179869184
-128
-65536
-4194304
-
-    Hardware Overview:
-
-      Model Name: MacBook Air
-      Model Identifier: Mac15,12
-      Model Number: MXCV3LL/A
-      Chip: Apple M3
-      Total Number of Cores: 8 (4 Performance and 4 Efficiency)
-      Memory: 16 GB
+hw.model: Mac15,12
+machdep.cpu.brand_string: Apple M3
+hw.memsize: 17179869184
+hw.cachelinesize: 128
+hw.perflevel0.physicalcpu: 4
+hw.perflevel0.l1dcachesize: 131072
+hw.perflevel0.l2cachesize: 16777216
+hw.perflevel1.physicalcpu: 4
+hw.perflevel1.l1dcachesize: 65536
+hw.perflevel1.l2cachesize: 4194304

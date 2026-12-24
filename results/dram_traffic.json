@@ -1,0 +1,789 @@
+{
+  "source": "Cachegrind cache simulation, not hardware counters",
+  "l1": {
+    "name": "L1D",
+    "capacity_bytes": 65536,
+    "line_bytes": 128,
+    "ways": 8
+  },
+  "last_level": {
+    "name": "L2",
+    "capacity_bytes": 4194304,
+    "line_bytes": 128,
+    "ways": 16
+  },
+  "summary": {
+    "512": {
+      "schedules": 15,
+      "spearman_model_vs_simulated": null,
+      "median_ratio_model_to_simulated": 1.0,
+      "model_pick_traffic_over_best": 1.0
+    },
+    "768": {
+      "schedules": 15,
+      "spearman_model_vs_simulated": 0.704,
+      "median_ratio_model_to_simulated": 0.81,
+      "model_pick_traffic_over_best": 1.33
+    },
+    "1024": {
+      "schedules": 17,
+      "spearman_model_vs_simulated": 0.955,
+      "median_ratio_model_to_simulated": 0.92,
+      "model_pick_traffic_over_best": 1.17
+    }
+  },
+  "schedules": [
+    {
+      "n": 512,
+      "tiles": [
+        512,
+        512,
+        512
+      ],
+      "order": [
+        0,
+        1,
+        2
+      ],
+      "model_dram_bytes": 3145728,
+      "simulated_dram_bytes": 3151616,
+      "simulated_l1_misses": 134511687
+    },
+    {
+      "n": 512,
+      "tiles": [
+        256,
+        256,
+        256
+      ],
+      "order": [
+        0,
+        1,
+        2
+      ],
+      "model_dram_bytes": 3145728,
+      "simulated_dram_bytes": 3151616,
+      "simulated_l1_misses": 134529093
+    },
+    {
+      "n": 512,
+      "tiles": [
+        256,
+        256,
+        256
+      ],
+      "order": [
+        2,
+        0,
+        1
+      ],
+      "model_dram_bytes": 3145728,
+      "simulated_dram_bytes": 3151616,
+      "simulated_l1_misses": 134529092
+    },
+    {
+      "n": 512,
+      "tiles": [
+        128,
+        128,
+        128
+      ],
+      "order": [
+        0,
+        1,
+        2
+      ],
+      "model_dram_bytes": 3145728,
+      "simulated_dram_bytes": 3151616,
+      "simulated_l1_misses": 134565955
+    },
+    {
+      "n": 512,
+      "tiles": [
+        128,
+        128,
+        128
+      ],
+      "order": [
+        2,
+        0,
+        1
+      ],
+      "model_dram_bytes": 3145728,
+      "simulated_dram_bytes": 3151616,
+      "simulated_l1_misses": 134565946
+    },
+    {
+      "n": 512,
+      "tiles": [
+        64,
+        64,
+        64
+      ],
+      "order": [
+        0,
+        1,
+        2
+      ],
+      "model_dram_bytes": 3145728,
+      "simulated_dram_bytes": 3151616,
+      "simulated_l1_misses": 134651968
+    },
+    {
+      "n": 512,
+      "tiles": [
+        64,
+        64,
+        64
+      ],
+      "order": [
+        2,
+        0,
+        1
+      ],
+      "model_dram_bytes": 3145728,
+      "simulated_dram_bytes": 3151744,
+      "simulated_l1_misses": 134651918
+    },
+    {
+      "n": 512,
+      "tiles": [
+        32,
+        32,
+        32
+      ],
+      "order": [
+        0,
+        1,
+        2
+      ],
+      "model_dram_bytes": 3145728,
+      "simulated_dram_bytes": 3151616,
+      "simulated_l1_misses": 6337065
+    },
+    {
+      "n": 512,
+      "tiles": [
+        32,
+        32,
+        32
+      ],
+      "order": [
+        2,
+        0,
+        1
+      ],
+      "model_dram_bytes": 3145728,
+      "simulated_dram_bytes": 3151616,
+      "simulated_l1_misses": 6439144
+    },
+    {
+      "n": 512,
+      "tiles": [
+        64,
+        64,
+        256
+      ],
+      "order": [
+        0,
+        1,
+        2
+      ],
+      "model_dram_bytes": 3145728,
+      "simulated_dram_bytes": 3151744,
+      "simulated_l1_misses": 134578239
+    },
+    {
+      "n": 512,
+      "tiles": [
+        64,
+        64,
+        256
+      ],
+      "order": [
+        2,
+        0,
+        1
+      ],
+      "model_dram_bytes": 3145728,
+      "simulated_dram_bytes": 3151616,
+      "simulated_l1_misses": 134578232
+    },
+    {
+      "n": 512,
+      "tiles": [
+        64,
+        256,
+        64
+      ],
+      "order": [
+        0,
+        1,
+        2
+      ],
+      "model_dram_bytes": 3145728,
+      "simulated_dram_bytes": 3151744,
+      "simulated_l1_misses": 134578239
+    },
+    {
+      "n": 512,
+      "tiles": [
+        64,
+        256,
+        64
+      ],
+      "order": [
+        2,
+        0,
+        1
+      ],
+      "model_dram_bytes": 3145728,
+      "simulated_dram_bytes": 3151744,
+      "simulated_l1_misses": 134578190
+    },
+    {
+      "n": 512,
+      "tiles": [
+        256,
+        64,
+        64
+      ],
+      "order": [
+        0,
+        1,
+        2
+      ],
+      "model_dram_bytes": 3145728,
+      "simulated_dram_bytes": 3151744,
+      "simulated_l1_misses": 134651973
+    },
+    {
+      "n": 512,
+      "tiles": [
+        256,
+        64,
+        64
+      ],
+      "order": [
+        2,
+        0,
+        1
+      ],
+      "model_dram_bytes": 3145728,
+      "simulated_dram_bytes": 3151744,
+      "simulated_l1_misses": 134651966
+    },
+    {
+      "n": 768,
+      "tiles": [
+        768,
+        768,
+        768
+      ],
+      "order": [
+        0,
+        1,
+        2
+      ],
+      "model_dram_bytes": 7077888,
+      "simulated_dram_bytes": 9443200,
+      "simulated_l1_misses": 454852679
+    },
+    {
+      "n": 768,
+      "tiles": [
+        384,
+        384,
+        384
+      ],
+      "order": [
+        0,
+        1,
+        2
+      ],
+      "model_dram_bytes": 9437184,
+      "simulated_dram_bytes": 11655040,
+      "simulated_l1_misses": 454880325
+    },
+    {
+      "n": 768,
+      "tiles": [
+        384,
+        384,
+        384
+      ],
+      "order": [
+        2,
+        0,
+        1
+      ],
+      "model_dram_bytes": 9437184,
+      "simulated_dram_bytes": 10161152,
+      "simulated_l1_misses": 454880324
+    },
+    {
+      "n": 768,
+      "tiles": [
+        192,
+        192,
+        192
+      ],
+      "order": [
+        0,
+        1,
+        2
+      ],
+      "model_dram_bytes": 7077888,
+      "simulated_dram_bytes": 10962944,
+      "simulated_l1_misses": 454938691
+    },
+    {
+      "n": 768,
+      "tiles": [
+        192,
+        192,
+        192
+      ],
+      "order": [
+        2,
+        0,
+        1
+      ],
+      "model_dram_bytes": 7077888,
+      "simulated_dram_bytes": 9228416,
+      "simulated_l1_misses": 454938682
+    },
+    {
+      "n": 768,
+      "tiles": [
+        96,
+        96,
+        96
+      ],
+      "order": [
+        0,
+        1,
+        2
+      ],
+      "model_dram_bytes": 7077888,
+      "simulated_dram_bytes": 9169920,
+      "simulated_l1_misses": 455086144
+    },
+    {
+      "n": 768,
+      "tiles": [
+        96,
+        96,
+        96
+      ],
+      "order": [
+        2,
+        0,
+        1
+      ],
+      "model_dram_bytes": 7077888,
+      "simulated_dram_bytes": 7086720,
+      "simulated_l1_misses": 455086094
+    },
+    {
+      "n": 768,
+      "tiles": [
+        48,
+        48,
+        48
+      ],
+      "order": [
+        0,
+        1,
+        2
+      ],
+      "model_dram_bytes": 7077888,
+      "simulated_dram_bytes": 9298816,
+      "simulated_l1_misses": 1064215
+    },
+    {
+      "n": 768,
+      "tiles": [
+        48,
+        48,
+        48
+      ],
+      "order": [
+        2,
+        0,
+        1
+      ],
+      "model_dram_bytes": 7077888,
+      "simulated_dram_bytes": 7086720,
+      "simulated_l1_misses": 901190
+    },
+    {
+      "n": 768,
+      "tiles": [
+        96,
+        96,
+        384
+      ],
+      "order": [
+        0,
+        1,
+        2
+      ],
+      "model_dram_bytes": 7077888,
+      "simulated_dram_bytes": 9228928,
+      "simulated_l1_misses": 454975551
+    },
+    {
+      "n": 768,
+      "tiles": [
+        96,
+        96,
+        384
+      ],
+      "order": [
+        2,
+        0,
+        1
+      ],
+      "model_dram_bytes": 9437184,
+      "simulated_dram_bytes": 10175744,
+      "simulated_l1_misses": 454975544
+    },
+    {
+      "n": 768,
+      "tiles": [
+        96,
+        384,
+        96
+      ],
+      "order": [
+        0,
+        1,
+        2
+      ],
+      "model_dram_bytes": 7077888,
+      "simulated_dram_bytes": 9160832,
+      "simulated_l1_misses": 454947904
+    },
+    {
+      "n": 768,
+      "tiles": [
+        96,
+        384,
+        96
+      ],
+      "order": [
+        2,
+        0,
+        1
+      ],
+      "model_dram_bytes": 7077888,
+      "simulated_dram_bytes": 7086720,
+      "simulated_l1_misses": 454947854
+    },
+    {
+      "n": 768,
+      "tiles": [
+        384,
+        96,
+        96
+      ],
+      "order": [
+        0,
+        1,
+        2
+      ],
+      "model_dram_bytes": 9437184,
+      "simulated_dram_bytes": 11159680,
+      "simulated_l1_misses": 455086150
+    },
+    {
+      "n": 768,
+      "tiles": [
+        384,
+        96,
+        96
+      ],
+      "order": [
+        2,
+        0,
+        1
+      ],
+      "model_dram_bytes": 7077888,
+      "simulated_dram_bytes": 7086720,
+      "simulated_l1_misses": 455086142
+    },
+    {
+      "n": 1024,
+      "tiles": [
+        1024,
+        1024,
+        1024
+      ],
+      "order": [
+        0,
+        1,
+        2
+      ],
+      "model_dram_bytes": 4303355904,
+      "simulated_dram_bytes": 2428509312,
+      "simulated_l1_misses": 1074919495
+    },
+    {
+      "n": 1024,
+      "tiles": [
+        512,
+        512,
+        512
+      ],
+      "order": [
+        0,
+        1,
+        2
+      ],
+      "model_dram_bytes": 20971520,
+      "simulated_dram_bytes": 29542912,
+      "simulated_l1_misses": 1074987077
+    },
+    {
+      "n": 1024,
+      "tiles": [
+        512,
+        512,
+        512
+      ],
+      "order": [
+        2,
+        0,
+        1
+      ],
+      "model_dram_bytes": 20971520,
+      "simulated_dram_bytes": 25315328,
+      "simulated_l1_misses": 1074987076
+    },
+    {
+      "n": 1024,
+      "tiles": [
+        256,
+        256,
+        256
+      ],
+      "order": [
+        0,
+        1,
+        2
+      ],
+      "model_dram_bytes": 25165824,
+      "simulated_dram_bytes": 33522176,
+      "simulated_l1_misses": 1075126339
+    },
+    {
+      "n": 1024,
+      "tiles": [
+        256,
+        256,
+        256
+      ],
+      "order": [
+        2,
+        0,
+        1
+      ],
+      "model_dram_bytes": 25165824,
+      "simulated_dram_bytes": 29267712,
+      "simulated_l1_misses": 1075126330
+    },
+    {
+      "n": 1024,
+      "tiles": [
+        128,
+        128,
+        128
+      ],
+      "order": [
+        0,
+        1,
+        2
+      ],
+      "model_dram_bytes": 41943040,
+      "simulated_dram_bytes": 48219776,
+      "simulated_l1_misses": 1075429440
+    },
+    {
+      "n": 1024,
+      "tiles": [
+        128,
+        128,
+        128
+      ],
+      "order": [
+        2,
+        0,
+        1
+      ],
+      "model_dram_bytes": 41943040,
+      "simulated_dram_bytes": 46029824,
+      "simulated_l1_misses": 1075429390
+    },
+    {
+      "n": 1024,
+      "tiles": [
+        64,
+        64,
+        64
+      ],
+      "order": [
+        0,
+        1,
+        2
+      ],
+      "model_dram_bytes": 75497472,
+      "simulated_dram_bytes": 80734976,
+      "simulated_l1_misses": 1076133943
+    },
+    {
+      "n": 1024,
+      "tiles": [
+        64,
+        64,
+        64
+      ],
+      "order": [
+        2,
+        0,
+        1
+      ],
+      "model_dram_bytes": 75497472,
+      "simulated_dram_bytes": 79577984,
+      "simulated_l1_misses": 1076133718
+    },
+    {
+      "n": 1024,
+      "tiles": [
+        32,
+        32,
+        32
+      ],
+      "order": [
+        0,
+        1,
+        2
+      ],
+      "model_dram_bytes": 142606336,
+      "simulated_dram_bytes": 147536512,
+      "simulated_l1_misses": 276333609
+    },
+    {
+      "n": 1024,
+      "tiles": [
+        32,
+        32,
+        32
+      ],
+      "order": [
+        2,
+        0,
+        1
+      ],
+      "model_dram_bytes": 142606336,
+      "simulated_dram_bytes": 142809728,
+      "simulated_l1_misses": 276332648
+    },
+    {
+      "n": 1024,
+      "tiles": [
+        64,
+        64,
+        256
+      ],
+      "order": [
+        0,
+        1,
+        2
+      ],
+      "model_dram_bytes": 75497472,
+      "simulated_dram_bytes": 81763584,
+      "simulated_l1_misses": 1075544119
+    },
+    {
+      "n": 1024,
+      "tiles": [
+        64,
+        64,
+        256
+      ],
+      "order": [
+        2,
+        0,
+        1
+      ],
+      "model_dram_bytes": 25165824,
+      "simulated_dram_bytes": 29261952,
+      "simulated_l1_misses": 1075544074
+    },
+    {
+      "n": 1024,
+      "tiles": [
+        64,
+        256,
+        64
+      ],
+      "order": [
+        0,
+        1,
+        2
+      ],
+      "model_dram_bytes": 75497472,
+      "simulated_dram_bytes": 80734208,
+      "simulated_l1_misses": 1075544119
+    },
+    {
+      "n": 1024,
+      "tiles": [
+        64,
+        256,
+        64
+      ],
+      "order": [
+        2,
+        0,
+        1
+      ],
+      "model_dram_bytes": 75497472,
+      "simulated_dram_bytes": 79674624,
+      "simulated_l1_misses": 1075543894
+    },
+    {
+      "n": 1024,
+      "tiles": [
+        256,
+        64,
+        64
+      ],
+      "order": [
+        0,
+        1,
+        2
+      ],
+      "model_dram_bytes": 25165824,
+      "simulated_dram_bytes": 33528960,
+      "simulated_l1_misses": 1076133955
+    },
+    {
+      "n": 1024,
+      "tiles": [
+        256,
+        64,
+        64
+      ],
+      "order": [
+        2,
+        0,
+        1
+      ],
+      "model_dram_bytes": 75497472,
+      "simulated_dram_bytes": 79209728,
+      "simulated_l1_misses": 1076133910
+    }
+  ]
+}

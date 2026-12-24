@@ -23,7 +23,7 @@ jobs:
             "mlir-${LLVM_VERSION}-tools" \
             "llvm-${LLVM_VERSION}-dev" \
             "clang-${LLVM_VERSION}" \
-            ninja-build
+            ninja-build valgrind
 
       - uses: actions/setup-python@v5
         with:
@@ -52,6 +52,14 @@ jobs:
 
       - name: Small benchmark
         run: TILEFLOW_BENCH_QUICK=1 python bench/run_bench.py
+
+      - name: Cost model against the cache simulation
+        run: python bench/cache_sim.py --sizes 512 --out results/dram_traffic_ci.json
+
+      - name: Hardware counters
+        run: |
+          sudo apt-get install -yq linux-tools-common "linux-tools-$(uname -r)" || true
+          sudo perf stat -e cycles,instructions,cache-misses,LLC-load-misses true || true
 
       - name: GPU status
         run: python bench/run_bench_gpu.py

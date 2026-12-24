@@ -1,157 +1,241 @@
 {
-  "shape": [
-    512,
-    512,
-    512
-  ],
-  "candidate_count": 8,
-  "spearman_predicted_traffic_vs_runtime": -0.8783100656536799,
-  "model_top1": {
-    "tiles": [
-      512,
-      512,
-      512
-    ],
-    "order": [
-      0,
-      1,
-      2
-    ],
-    "predicted_dram_bytes": 3145728,
-    "median_ms": 117.75020899949595
-  },
-  "best_measured": {
-    "tiles": [
-      32,
-      32,
-      32
-    ],
-    "order": [
-      0,
-      1,
-      2
-    ],
-    "predicted_dram_bytes": 50331648,
-    "median_ms": 10.433707997435704
-  },
-  "top1_regret": 10.2855572561965,
-  "traffic_source": "model-estimated",
-  "runtime_source": "measured (perf_counter, median of 7)",
-  "perf_stat_available": false,
-  "llc_misses_measured": false,
-  "note": "perf stat with cache/DRAM counters is not available on this machine; traffic figures are model estimates and only runtime is measured.",
-  "candidates": [
-    {
-      "tiles": [
-        512,
-        512,
-        512
-      ],
-      "order": [
-        0,
-        1,
-        2
-      ],
-      "predicted_dram_bytes": 3145728,
-      "median_ms": 117.75020899949595
-    },
-    {
-      "tiles": [
-        256,
-        256,
-        256
-      ],
-      "order": [
-        0,
-        1,
-        2
-      ],
-      "predicted_dram_bytes": 6291456,
-      "median_ms": 110.07695799344219
-    },
-    {
-      "tiles": [
-        128,
-        128,
-        128
-      ],
-      "order": [
-        0,
-        1,
-        2
-      ],
-      "predicted_dram_bytes": 12582912,
-      "median_ms": 99.70520800561644
-    },
-    {
-      "tiles": [
+  "reps": 7,
+  "sizes": {
+    "512": {
+      "spearman_total_bytes_vs_runtime": 0.554,
+      "model_pick": [
         64,
         64,
         64
       ],
-      "order": [
-        0,
-        1,
-        2
-      ],
-      "predicted_dram_bytes": 25165824,
-      "median_ms": 70.08879102068022
-    },
-    {
-      "tiles": [
+      "fastest": [
         32,
         32,
         32
       ],
-      "order": [
-        0,
-        1,
-        2
-      ],
-      "predicted_dram_bytes": 50331648,
-      "median_ms": 10.433707997435704
+      "model_pick_slowdown": 6.57,
+      "candidates": [
+        {
+          "tiles": [
+            512,
+            512,
+            512
+          ],
+          "predicted_bytes_per_level": [
+            17750294528,
+            3145728
+          ],
+          "median_ms": 90.7342919963412
+        },
+        {
+          "tiles": [
+            256,
+            256,
+            256
+          ],
+          "predicted_bytes_per_level": [
+            17783848960,
+            3145728
+          ],
+          "median_ms": 85.34925000276417
+        },
+        {
+          "tiles": [
+            128,
+            128,
+            128
+          ],
+          "predicted_bytes_per_level": [
+            17850957824,
+            3145728
+          ],
+          "median_ms": 78.23329199163709
+        },
+        {
+          "tiles": [
+            64,
+            64,
+            64
+          ],
+          "predicted_bytes_per_level": [
+            17825792,
+            3145728
+          ],
+          "median_ms": 56.33758300973568
+        },
+        {
+          "tiles": [
+            32,
+            32,
+            32
+          ],
+          "predicted_bytes_per_level": [
+            34603008,
+            3145728
+          ],
+          "median_ms": 8.576499996706843
+        },
+        {
+          "tiles": [
+            64,
+            64,
+            256
+          ],
+          "predicted_bytes_per_level": [
+            17783848960,
+            3145728
+          ],
+          "median_ms": 85.44591700774617
+        },
+        {
+          "tiles": [
+            64,
+            256,
+            64
+          ],
+          "predicted_bytes_per_level": [
+            18874368,
+            3145728
+          ],
+          "median_ms": 53.993458990589716
+        },
+        {
+          "tiles": [
+            256,
+            64,
+            64
+          ],
+          "predicted_bytes_per_level": [
+            18874368,
+            3145728
+          ],
+          "median_ms": 55.685833998722956
+        }
+      ]
     },
-    {
-      "tiles": [
-        64,
-        64,
-        256
+    "1024": {
+      "spearman_total_bytes_vs_runtime": -0.043,
+      "model_pick": [
+        32,
+        32,
+        32
       ],
-      "order": [
-        0,
-        1,
-        2
+      "fastest": [
+        32,
+        32,
+        32
       ],
-      "predicted_dram_bytes": 18874368,
-      "median_ms": 104.32516600121744
-    },
-    {
-      "tiles": [
-        64,
-        256,
-        64
-      ],
-      "order": [
-        0,
-        1,
-        2
-      ],
-      "predicted_dram_bytes": 18874368,
-      "median_ms": 75.91454102657735
-    },
-    {
-      "tiles": [
-        256,
-        64,
-        64
-      ],
-      "order": [
-        0,
-        1,
-        2
-      ],
-      "predicted_dram_bytes": 18874368,
-      "median_ms": 69.72624998888932
+      "model_pick_slowdown": 1.0,
+      "candidates": [
+        {
+          "tiles": [
+            1024,
+            1024,
+            1024
+          ],
+          "predicted_bytes_per_level": [
+            141868138496,
+            12582912
+          ],
+          "median_ms": 994.3842080101604
+        },
+        {
+          "tiles": [
+            512,
+            512,
+            512
+          ],
+          "predicted_bytes_per_level": [
+            142002356224,
+            12582912
+          ],
+          "median_ms": 1004.105542000616
+        },
+        {
+          "tiles": [
+            256,
+            256,
+            256
+          ],
+          "predicted_bytes_per_level": [
+            142270791680,
+            12582912
+          ],
+          "median_ms": 1017.5474580028094
+        },
+        {
+          "tiles": [
+            128,
+            128,
+            128
+          ],
+          "predicted_bytes_per_level": [
+            142807662592,
+            12582912
+          ],
+          "median_ms": 1026.390667000669
+        },
+        {
+          "tiles": [
+            64,
+            64,
+            64
+          ],
+          "predicted_bytes_per_level": [
+            143881404416,
+            12582912
+          ],
+          "median_ms": 939.0867500042077
+        },
+        {
+          "tiles": [
+            32,
+            32,
+            32
+          ],
+          "predicted_bytes_per_level": [
+            272629760,
+            12582912
+          ],
+          "median_ms": 81.09916700050235
+        },
+        {
+          "tiles": [
+            64,
+            64,
+            256
+          ],
+          "predicted_bytes_per_level": [
+            142270791680,
+            12582912
+          ],
+          "median_ms": 1011.7440419999184
+        },
+        {
+          "tiles": [
+            64,
+            256,
+            64
+          ],
+          "predicted_bytes_per_level": [
+            143881404416,
+            12582912
+          ],
+          "median_ms": 930.1889170019422
+        },
+        {
+          "tiles": [
+            256,
+            64,
+            64
+          ],
+          "predicted_bytes_per_level": [
+            143881404416,
+            12582912
+          ],
+          "median_ms": 939.7467499948107
+        }
+      ]
     }
-  ]
+  }
 }

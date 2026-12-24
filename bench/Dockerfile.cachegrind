@@ -1,0 +1,2 @@
+FROM debian:trixie-slim
+RUN apt-get update && apt-get install -y --no-install-recommends gcc libc6-dev valgrind && rm -rf /var/lib/apt/lists/*
