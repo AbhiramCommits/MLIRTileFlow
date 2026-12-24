@@ -4,7 +4,7 @@ MLIR-TileFlow is an MLIR dialect for tiled tensor operations (matrix multiply, r
 staged lowering to LLVM. It has passes for tiling, producer fusion and scratchpad promotion, and a cost model
 that ranks tile sizes by the bytes they move through the caches, without compiling them.
 
-Measured on an Apple M3 with macOS and LLVM 23.1; the tests also run on Linux in CI. No GPU was used.
+Measured on an Apple M3 with macOS and LLVM 23.1, cache counters on an ARM Neoverse-N2 with Linux. No GPU was used.
 
 ![CI](https://github.com/AbhiramCommits/MLIRTileFlow/actions/workflows/ci.yml/badge.svg)
 
@@ -71,6 +71,22 @@ one walks the loop nest outwards and reloads data only when one iteration no lon
 power of two apart, which compete for the same cache sets. It was written before the 768 and 1024 simulations were
 looked at. The ratios are medians.
 
+### Predicted L1 traffic against hardware counters
+
+`bench/cache_counters.py` counts L1 refills with `perf` on GitHub's ARM machine (Neoverse-N2, 64 KB L1)
+([`results/cache_counters.json`](results/cache_counters.json)).
+
+| matmul | schedules | predicted / measured bytes, median | within 10% | lowest and highest |
+|---|---:|---:|---:|---:|
+| 512³ | 15 | 1.07 | 13 | 0.32, 1.07 |
+| 768³ | 15 | 1.06 | 13 | 0.77, 1.52 |
+| 1024³ | 17 | 1.07 | 15 | 1.06, 6.83 |
+
+The six schedules outside 10% are the ones with the smallest tiles (32³ and 48³), which are also the ones that move
+the least data. At 1024³ the model expects the 32³ tiles to miss on nearly every step because their rows compete for
+the same cache sets; the CPU moved 6.8 times less. In the other schedules nearly every step down a column misses,
+which is the easier case to predict.
+
 ### Run time
 
 Median of 20 single-threaded runs, with the schedule chosen by `tileflow-tune`
@@ -118,8 +134,8 @@ Relative errors are largest for elements near zero.
 - Validated: 16 lit tests of the dialect, every lowering stage and the cost model; 7 numerical tests against
   PyTorch, all on macOS and on Linux.
 - Compiled but never run: the GPU path. A test checks the generated NVVM code.
-- Not measured: hardware cache misses. Neither macOS nor GitHub's virtual machines expose the counters; it needs Linux
-  on a physical machine or a cloud instance that passes them through.
+- Checked against hardware counters: L1 traffic only. The ARM machine exposes no L2 or memory events, so predicted
+  DRAM traffic is checked only against the simulation.
 
 ## How to run
 
@@ -134,6 +150,7 @@ ctest --test-dir build --output-on-failure
 ./build/bin/tileflow-tune bench/matmul_1024.mlir --machine bench/machine.json
 .venv/bin/python bench/run_bench.py      # run times
 .venv/bin/python bench/cache_sim.py      # needs valgrind and gcc, or Docker
+.venv/bin/python bench/cache_counters.py # Linux with perf and an ARM CPU
 ```
 
 ## Limitations

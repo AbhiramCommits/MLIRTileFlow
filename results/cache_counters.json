@@ -1,0 +1,765 @@
+{
+  "source": "perf stat hardware counter",
+  "event": "l1d_cache_refill",
+  "machine": {
+    "name": "Linux aarch64, CPU 0",
+    "levels": [
+      {
+        "name": "L1",
+        "capacity_bytes": 65536,
+        "line_bytes": 64,
+        "ways": 4
+      },
+      {
+        "name": "L2",
+        "capacity_bytes": 1048576,
+        "line_bytes": 64,
+        "ways": 8
+      },
+      {
+        "name": "L3",
+        "capacity_bytes": 134217728,
+        "line_bytes": 64,
+        "ways": 16
+      },
+      {
+        "name": "DRAM",
+        "capacity_bytes": 17179869184,
+        "line_bytes": 64
+      }
+    ],
+    "scratchpad_bytes": 65536,
+    "vector_width_bytes": 16
+  },
+  "kernel": "7.0.0-1020-azure",
+  "summary": {
+    "512": {
+      "schedules": 15,
+      "median_ratio_model_to_measured": 1.07,
+      "within_10_percent": 13,
+      "lowest_ratio": 0.32,
+      "highest_ratio": 1.07
+    },
+    "768": {
+      "schedules": 15,
+      "median_ratio_model_to_measured": 1.06,
+      "within_10_percent": 13,
+      "lowest_ratio": 0.77,
+      "highest_ratio": 1.52
+    },
+    "1024": {
+      "schedules": 17,
+      "median_ratio_model_to_measured": 1.07,
+      "within_10_percent": 15,
+      "lowest_ratio": 1.06,
+      "highest_ratio": 6.83
+    }
+  },
+  "schedules": [
+    {
+      "n": 512,
+      "tiles": [
+        512,
+        512,
+        512
+      ],
+      "order": [
+        0,
+        1,
+        2
+      ],
+      "model_l1_bytes": 9143582720,
+      "measured_l1_bytes": 8636333312
+    },
+    {
+      "n": 512,
+      "tiles": [
+        256,
+        256,
+        256
+      ],
+      "order": [
+        0,
+        1,
+        2
+      ],
+      "model_l1_bytes": 9160359936,
+      "measured_l1_bytes": 8626121600
+    },
+    {
+      "n": 512,
+      "tiles": [
+        256,
+        256,
+        256
+      ],
+      "order": [
+        2,
+        0,
+        1
+      ],
+      "model_l1_bytes": 9160359936,
+      "measured_l1_bytes": 8636725952
+    },
+    {
+      "n": 512,
+      "tiles": [
+        128,
+        128,
+        128
+      ],
+      "order": [
+        0,
+        1,
+        2
+      ],
+      "model_l1_bytes": 9193914368,
+      "measured_l1_bytes": 8622142912
+    },
+    {
+      "n": 512,
+      "tiles": [
+        128,
+        128,
+        128
+      ],
+      "order": [
+        2,
+        0,
+        1
+      ],
+      "model_l1_bytes": 9193914368,
+      "measured_l1_bytes": 8618871040
+    },
+    {
+      "n": 512,
+      "tiles": [
+        64,
+        64,
+        64
+      ],
+      "order": [
+        0,
+        1,
+        2
+      ],
+      "model_l1_bytes": 9261023232,
+      "measured_l1_bytes": 8645081536
+    },
+    {
+      "n": 512,
+      "tiles": [
+        64,
+        64,
+        64
+      ],
+      "order": [
+        2,
+        0,
+        1
+      ],
+      "model_l1_bytes": 9261023232,
+      "measured_l1_bytes": 8624880320
+    },
+    {
+      "n": 512,
+      "tiles": [
+        32,
+        32,
+        32
+      ],
+      "order": [
+        0,
+        1,
+        2
+      ],
+      "model_l1_bytes": 34603008,
+      "measured_l1_bytes": 107691904
+    },
+    {
+      "n": 512,
+      "tiles": [
+        32,
+        32,
+        32
+      ],
+      "order": [
+        2,
+        0,
+        1
+      ],
+      "model_l1_bytes": 34603008,
+      "measured_l1_bytes": 97399360
+    },
+    {
+      "n": 512,
+      "tiles": [
+        64,
+        64,
+        256
+      ],
+      "order": [
+        0,
+        1,
+        2
+      ],
+      "model_l1_bytes": 9160359936,
+      "measured_l1_bytes": 8631454464
+    },
+    {
+      "n": 512,
+      "tiles": [
+        64,
+        64,
+        256
+      ],
+      "order": [
+        2,
+        0,
+        1
+      ],
+      "model_l1_bytes": 9160359936,
+      "measured_l1_bytes": 8620314816
+    },
+    {
+      "n": 512,
+      "tiles": [
+        64,
+        256,
+        64
+      ],
+      "order": [
+        0,
+        1,
+        2
+      ],
+      "model_l1_bytes": 9261023232,
+      "measured_l1_bytes": 8621246976
+    },
+    {
+      "n": 512,
+      "tiles": [
+        64,
+        256,
+        64
+      ],
+      "order": [
+        2,
+        0,
+        1
+      ],
+      "model_l1_bytes": 9261023232,
+      "measured_l1_bytes": 8618982016
+    },
+    {
+      "n": 512,
+      "tiles": [
+        256,
+        64,
+        64
+      ],
+      "order": [
+        0,
+        1,
+        2
+      ],
+      "model_l1_bytes": 9261023232,
+      "measured_l1_bytes": 8637841152
+    },
+    {
+      "n": 512,
+      "tiles": [
+        256,
+        64,
+        64
+      ],
+      "order": [
+        2,
+        0,
+        1
+      ],
+      "model_l1_bytes": 9261023232,
+      "measured_l1_bytes": 8632408832
+    },
+    {
+      "n": 768,
+      "tiles": [
+        768,
+        768,
+        768
+      ],
+      "order": [
+        0,
+        1,
+        2
+      ],
+      "model_l1_bytes": 30840717312,
+      "measured_l1_bytes": 29097385728
+    },
+    {
+      "n": 768,
+      "tiles": [
+        384,
+        384,
+        384
+      ],
+      "order": [
+        0,
+        1,
+        2
+      ],
+      "model_l1_bytes": 30878466048,
+      "measured_l1_bytes": 29141430784
+    },
+    {
+      "n": 768,
+      "tiles": [
+        384,
+        384,
+        384
+      ],
+      "order": [
+        2,
+        0,
+        1
+      ],
+      "model_l1_bytes": 30878466048,
+      "measured_l1_bytes": 29142405696
+    },
+    {
+      "n": 768,
+      "tiles": [
+        192,
+        192,
+        192
+      ],
+      "order": [
+        0,
+        1,
+        2
+      ],
+      "model_l1_bytes": 30953963520,
+      "measured_l1_bytes": 29147380672
+    },
+    {
+      "n": 768,
+      "tiles": [
+        192,
+        192,
+        192
+      ],
+      "order": [
+        2,
+        0,
+        1
+      ],
+      "model_l1_bytes": 30953963520,
+      "measured_l1_bytes": 29151570752
+    },
+    {
+      "n": 768,
+      "tiles": [
+        96,
+        96,
+        96
+      ],
+      "order": [
+        0,
+        1,
+        2
+      ],
+      "model_l1_bytes": 31104958464,
+      "measured_l1_bytes": 29079984064
+    },
+    {
+      "n": 768,
+      "tiles": [
+        96,
+        96,
+        96
+      ],
+      "order": [
+        2,
+        0,
+        1
+      ],
+      "model_l1_bytes": 31104958464,
+      "measured_l1_bytes": 29008848960
+    },
+    {
+      "n": 768,
+      "tiles": [
+        48,
+        48,
+        48
+      ],
+      "order": [
+        0,
+        1,
+        2
+      ],
+      "model_l1_bytes": 77856768,
+      "measured_l1_bytes": 100877376
+    },
+    {
+      "n": 768,
+      "tiles": [
+        48,
+        48,
+        48
+      ],
+      "order": [
+        2,
+        0,
+        1
+      ],
+      "model_l1_bytes": 77856768,
+      "measured_l1_bytes": 51303104
+    },
+    {
+      "n": 768,
+      "tiles": [
+        96,
+        96,
+        384
+      ],
+      "order": [
+        0,
+        1,
+        2
+      ],
+      "model_l1_bytes": 30878466048,
+      "measured_l1_bytes": 29152470912
+    },
+    {
+      "n": 768,
+      "tiles": [
+        96,
+        96,
+        384
+      ],
+      "order": [
+        2,
+        0,
+        1
+      ],
+      "model_l1_bytes": 30878466048,
+      "measured_l1_bytes": 29132998720
+    },
+    {
+      "n": 768,
+      "tiles": [
+        96,
+        384,
+        96
+      ],
+      "order": [
+        0,
+        1,
+        2
+      ],
+      "model_l1_bytes": 31104958464,
+      "measured_l1_bytes": 29047653248
+    },
+    {
+      "n": 768,
+      "tiles": [
+        96,
+        384,
+        96
+      ],
+      "order": [
+        2,
+        0,
+        1
+      ],
+      "model_l1_bytes": 31104958464,
+      "measured_l1_bytes": 28904249600
+    },
+    {
+      "n": 768,
+      "tiles": [
+        384,
+        96,
+        96
+      ],
+      "order": [
+        0,
+        1,
+        2
+      ],
+      "model_l1_bytes": 31104958464,
+      "measured_l1_bytes": 29099798720
+    },
+    {
+      "n": 768,
+      "tiles": [
+        384,
+        96,
+        96
+      ],
+      "order": [
+        2,
+        0,
+        1
+      ],
+      "model_l1_bytes": 31104958464,
+      "measured_l1_bytes": 29091214976
+    },
+    {
+      "n": 1024,
+      "tiles": [
+        1024,
+        1024,
+        1024
+      ],
+      "order": [
+        0,
+        1,
+        2
+      ],
+      "model_l1_bytes": 73081552896,
+      "measured_l1_bytes": 68948628160
+    },
+    {
+      "n": 1024,
+      "tiles": [
+        512,
+        512,
+        512
+      ],
+      "order": [
+        0,
+        1,
+        2
+      ],
+      "model_l1_bytes": 73148661760,
+      "measured_l1_bytes": 69015562048
+    },
+    {
+      "n": 1024,
+      "tiles": [
+        512,
+        512,
+        512
+      ],
+      "order": [
+        2,
+        0,
+        1
+      ],
+      "model_l1_bytes": 73148661760,
+      "measured_l1_bytes": 68999922112
+    },
+    {
+      "n": 1024,
+      "tiles": [
+        256,
+        256,
+        256
+      ],
+      "order": [
+        0,
+        1,
+        2
+      ],
+      "model_l1_bytes": 73282879488,
+      "measured_l1_bytes": 69038886912
+    },
+    {
+      "n": 1024,
+      "tiles": [
+        256,
+        256,
+        256
+      ],
+      "order": [
+        2,
+        0,
+        1
+      ],
+      "model_l1_bytes": 73282879488,
+      "measured_l1_bytes": 69044617664
+    },
+    {
+      "n": 1024,
+      "tiles": [
+        128,
+        128,
+        128
+      ],
+      "order": [
+        0,
+        1,
+        2
+      ],
+      "model_l1_bytes": 73551314944,
+      "measured_l1_bytes": 68908143360
+    },
+    {
+      "n": 1024,
+      "tiles": [
+        128,
+        128,
+        128
+      ],
+      "order": [
+        2,
+        0,
+        1
+      ],
+      "model_l1_bytes": 73551314944,
+      "measured_l1_bytes": 68916705600
+    },
+    {
+      "n": 1024,
+      "tiles": [
+        64,
+        64,
+        64
+      ],
+      "order": [
+        0,
+        1,
+        2
+      ],
+      "model_l1_bytes": 74088185856,
+      "measured_l1_bytes": 69166122368
+    },
+    {
+      "n": 1024,
+      "tiles": [
+        64,
+        64,
+        64
+      ],
+      "order": [
+        2,
+        0,
+        1
+      ],
+      "model_l1_bytes": 74088185856,
+      "measured_l1_bytes": 69167029760
+    },
+    {
+      "n": 1024,
+      "tiles": [
+        32,
+        32,
+        32
+      ],
+      "order": [
+        0,
+        1,
+        2
+      ],
+      "model_l1_bytes": 75161927680,
+      "measured_l1_bytes": 11007237824
+    },
+    {
+      "n": 1024,
+      "tiles": [
+        32,
+        32,
+        32
+      ],
+      "order": [
+        2,
+        0,
+        1
+      ],
+      "model_l1_bytes": 75161927680,
+      "measured_l1_bytes": 11022801792
+    },
+    {
+      "n": 1024,
+      "tiles": [
+        64,
+        64,
+        256
+      ],
+      "order": [
+        0,
+        1,
+        2
+      ],
+      "model_l1_bytes": 73282879488,
+      "measured_l1_bytes": 69018134272
+    },
+    {
+      "n": 1024,
+      "tiles": [
+        64,
+        64,
+        256
+      ],
+      "order": [
+        2,
+        0,
+        1
+      ],
+      "model_l1_bytes": 73282879488,
+      "measured_l1_bytes": 69087968320
+    },
+    {
+      "n": 1024,
+      "tiles": [
+        64,
+        256,
+        64
+      ],
+      "order": [
+        0,
+        1,
+        2
+      ],
+      "model_l1_bytes": 74088185856,
+      "measured_l1_bytes": 69106092224
+    },
+    {
+      "n": 1024,
+      "tiles": [
+        64,
+        256,
+        64
+      ],
+      "order": [
+        2,
+        0,
+        1
+      ],
+      "model_l1_bytes": 74088185856,
+      "measured_l1_bytes": 69129472896
+    },
+    {
+      "n": 1024,
+      "tiles": [
+        256,
+        64,
+        64
+      ],
+      "order": [
+        0,
+        1,
+        2
+      ],
+      "model_l1_bytes": 74088185856,
+      "measured_l1_bytes": 69176183040
+    },
+    {
+      "n": 1024,
+      "tiles": [
+        256,
+        64,
+        64
+      ],
+      "order": [
+        2,
+        0,
+        1
+      ],
+      "model_l1_bytes": 74088185856,
+      "measured_l1_bytes": 69162903488
+    }
+  ]
+}
