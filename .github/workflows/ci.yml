@@ -64,3 +64,38 @@ jobs:
         with:
           name: results
           path: results/
+
+  # GitHub's ARM machines expose the CPU's cache counters; the x86 ones do not.
+  counters:
+    runs-on: ubuntu-24.04-arm
+    env:
+      LLVM_VERSION: "23"
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install LLVM/MLIR and perf
+        run: |
+          wget https://apt.llvm.org/llvm.sh
+          chmod +x llvm.sh
+          sudo ./llvm.sh "${LLVM_VERSION}" all
+          sudo apt-get install -y "libmlir-${LLVM_VERSION}-dev" "mlir-${LLVM_VERSION}-tools" \
+            "llvm-${LLVM_VERSION}-dev" "clang-${LLVM_VERSION}" ninja-build \
+            linux-tools-common "linux-tools-$(uname -r)"
+          sudo sysctl -w kernel.perf_event_paranoid=-1
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install lit numpy
+      - name: Build
+        run: |
+          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release \
+            -DMLIR_DIR=/usr/lib/llvm-${LLVM_VERSION}/lib/cmake/mlir
+          cmake --build build -j
+      - name: Cost model against the hardware counters
+        run: |
+          lscpu | head -25
+          python bench/cache_counters.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: counters
+          path: results/cache_counters.json
