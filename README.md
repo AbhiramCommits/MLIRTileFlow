@@ -118,7 +118,8 @@ Relative errors are largest for elements near zero.
 - Validated: 16 lit tests of the dialect, every lowering stage and the cost model; 7 numerical tests against
   PyTorch, all on macOS and on Linux.
 - Compiled but never run: the GPU path. A test checks the generated NVVM code.
-- Not measured: hardware cache misses. That needs Linux on a machine that exposes its counters.
+- Not measured: hardware cache misses. Neither macOS nor GitHub's virtual machines expose the counters; it needs Linux
+  on a physical machine or a cloud instance that passes them through.
 
 ## How to run
 
