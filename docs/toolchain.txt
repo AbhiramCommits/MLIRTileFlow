@@ -5,4 +5,4 @@ MLIR_TABLEGEN=/opt/homebrew/opt/llvm/bin/mlir-tblgen
 MLIR_OPT=/opt/homebrew/opt/llvm/bin/mlir-opt
 MLIR_TRANSLATE=/opt/homebrew/opt/llvm/bin/mlir-translate
 LLVM_CONFIG=/opt/homebrew/opt/llvm/bin/llvm-config
-LIT=/Users/abhiramkasireddi/MLIRTileFlow/.venv/bin/lit
+LIT=.venv/bin/lit
