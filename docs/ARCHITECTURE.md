@@ -203,8 +203,8 @@ checks both properties.
 ```
 
 At `stop-after=nvvm` the module contains a `gpu.module @matmul_kernel` with
-`nvvm.read.ptx.sreg.ctaid.x` and a `gpu.launch_func`. No device is present on
-the build machine, so this path is compile/FileCheck tested only.
+`nvvm.read.ptx.sreg.ctaid.x` and a `gpu.launch_func`. My Mac has no
+NVIDIA GPU, so this path is only compiled and checked with FileCheck.
 
 ## 7. Cost model
 
